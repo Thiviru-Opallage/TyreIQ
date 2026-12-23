@@ -45,7 +45,8 @@ def active_directory() -> Path:
 def header(race_count: int | None) -> None:
     status = f"{race_count} historical races" if race_count else "Formula 1 race analysis"
     artwork = base64.b64encode((ASSETS / "slick.webp").read_bytes()).decode("ascii")
-    st.html(f"""
+    with st.container(height=270, border=False, key="masthead"):
+        st.html(f"""
       <div class="brandbar">
         <div class="wordmark">Tyre<b>IQ</b></div>
         <div class="brand-meta">{status}</div>
@@ -58,7 +59,7 @@ def header(race_count: int | None) -> None:
           <p>Explore stint degradation and forecast how race pace changes lap by lap.</p>
         </div>
       </section>
-    """)
+        """)
 
 
 def metric_strip(items: list[tuple[str, str, str]]) -> None:
