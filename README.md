@@ -57,6 +57,12 @@ Set `TYREIQ_ARTIFACTS=artifacts/recent` before starting Streamlit to explore tha
 
 TyreIQ estimates **pace degradation associated with tyre age**. FastF1 does not provide physical tread wear, fuel mass or the private tyre telemetry required to infer a causal effect.
 
+### Reference evaluation
+
+The public-archive run retained 12,847 representative laps across 14 races. Gradient boosting had the lowest development CV race MAE at 6.15 seconds. On the three held-out races it recorded a 2.92-second lap-start MAE, a 3.91-second RMSE, and R² of 0.77. XGBoost had the lowest test MAE in this sample (0.77 seconds). Model selection used development CV scores throughout.
+
+Fixed-origin forecast intervals covered 44–49% of matched held-out laps across horizon groups against a 90% calibration target. The dashboard reports this shortfall beside the projected range. These intervals are exploratory and do not support operational pit decisions.
+
 ## Reproducibility
 
 See [the research methodology](docs/methodology.md) for the data dictionary, partition rules, interval design, and limitations. The [EDA notebook](notebooks/01_race_pace_eda.ipynb) includes a team and compound view that uses Suzuka 2023 when available. The [model review notebook](notebooks/02_model_review.ipynb) reviews held-out residuals, empirical coverage and SHAP.

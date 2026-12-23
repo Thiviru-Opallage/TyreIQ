@@ -126,7 +126,9 @@ def selected_stint(laps: pd.DataFrame, forecasts: pd.DataFrame) -> tuple[pd.Data
     return stint, race_id, origin
 
 
-def forecast_panel(stint: pd.DataFrame, projected: pd.DataFrame, view_key: str) -> None:
+def forecast_panel(
+    stint: pd.DataFrame, projected: pd.DataFrame, view_key: str, coverage: list[dict],
+) -> None:
     st.subheader("Stint outlook")
     if projected.empty:
         if stint["evaluation"].iloc[0] != "Held-out":
@@ -154,13 +156,16 @@ def forecast_panel(stint: pd.DataFrame, projected: pd.DataFrame, view_key: str) 
     if pd.notna(last["lower"]):
         st.caption(f"Lap {int(last['lap_number'])} forecast range: "
                    f"{last['lower']:.2f}–{last['upper']:.2f} s.")
+        if coverage:
+            rates = [row["coverage"] for row in coverage]
+            st.caption(f"Held-out coverage: {min(rates):.0%}–{max(rates):.0%} across horizons.")
     st.plotly_chart(age_curve(projected, threshold), theme=None, config=PLOT_CONFIG,
                     key="projected-age-change",
                     alt="Estimated change at each future tyre age and the selected pace-loss limit.")
     st.caption("Assumes the same compound, weather and traffic throughout the projection.")
 
 
-def stint_view(laps: pd.DataFrame, forecasts: pd.DataFrame) -> str:
+def stint_view(laps: pd.DataFrame, forecasts: pd.DataFrame, coverage: list[dict]) -> str:
     stint, race_id, origin = selected_stint(laps, forecasts)
     first = stint.iloc[0]
     driver, stint_id = first[["driver", "stint"]]
@@ -188,7 +193,7 @@ def stint_view(laps: pd.DataFrame, forecasts: pd.DataFrame) -> str:
                         theme=None, config=PLOT_CONFIG, key="stint-pace",
                         alt="Observed lap time and model estimates across the selected stint.")
     with right, st.container(border=True, key="forecast_panel"):
-        forecast_panel(stint, projected, race_id)
+        forecast_panel(stint, projected, race_id, coverage)
     with st.expander("Lap detail"):
         display = stint[["lap_number", "tyre_age", "lap_seconds", "prediction", "residual", "dropoff"]]
         st.dataframe(display, hide_index=True)
@@ -249,6 +254,8 @@ def validation_view(report: dict, attributions: pd.DataFrame) -> None:
         st.dataframe(horizon_scores.round(3), hide_index=True)
     if report["coverage"]:
         st.subheader("Forecast coverage")
+        st.caption(f"Calibration target: {report['interval_target']:.0%}. "
+                   "Observed coverage is measured on later races.")
         coverage = pd.DataFrame(report["coverage"]).rename(columns={
             "bucket": "Laps ahead", "pairs": "Matched forecasts", "coverage": "Observed coverage",
         })
@@ -307,7 +314,7 @@ def main() -> None:
         "Stint analysis", "Compound comparison", "Model validation", "Methodology",
     ])
     with analysis:
-        race_id = stint_view(laps, forecasts)
+        race_id = stint_view(laps, forecasts, report["coverage"])
     with comparison:
         compound_view(laps, race_id)
     with validation:
