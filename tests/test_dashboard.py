@@ -10,4 +10,4 @@ def test_dashboard_guides_first_run_without_model_artifacts(monkeypatch, tmp_pat
     app = AppTest.from_file(str(APP)).run()
     assert not app.exception
     assert app.subheader[0].value == "Load historical races"
-    assert "tyreiq train" in app.code[0].value
+    assert any("tyreiq train" in element.proto.body for element in app.get("html"))

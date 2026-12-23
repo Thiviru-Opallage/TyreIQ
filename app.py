@@ -295,7 +295,8 @@ def main() -> None:
         header(None)
         st.subheader("Load historical races")
         st.write("Collect the race catalogue and train the models to open the analysis dashboard.")
-        st.code("tyreiq ingest\ntyreiq train", language="bash")
+        st.html('<pre class="setup-code" aria-label="Setup commands"><code>'
+                'tyreiq ingest\ntyreiq train</code></pre>')
         return
     except (ValueError, KeyError, OSError) as error:
         header(None)
