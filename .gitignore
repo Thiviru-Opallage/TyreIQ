@@ -1,0 +1,13 @@
+/.venv/
+/data/
+/artifacts/
+/mlruns/
+/out/
+*.db
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+/build/
+/dist/

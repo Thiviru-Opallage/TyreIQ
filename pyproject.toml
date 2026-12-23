@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tyreiq"
+version = "1.0.0"
+description = "Formula 1 stint pace modelling and race analysis"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "fastf1==3.7.0",
+    "pandas==2.3.3",
+    "numpy==2.2.6",
+    "scikit-learn==1.7.2",
+    "xgboost==3.1.2",
+    "statsmodels==0.14.5",
+    "shap==0.49.1",
+    "matplotlib==3.10.7",
+    "seaborn==0.13.2",
+    "plotly==6.5.0",
+    "streamlit==1.52.2",
+    "mlflow==3.8.1",
+    "pyarrow==22.0.0",
+    "joblib==1.5.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.2", "ruff==0.14.10"]
+notebooks = ["jupyterlab==4.5.1"]
+
+[project.scripts]
+tyreiq = "tyreiq.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
