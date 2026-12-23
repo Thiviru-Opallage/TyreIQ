@@ -75,12 +75,18 @@ def format_lap(seconds: float) -> str:
     return f"{minutes}:{remainder / 1000:06.3f}"
 
 
-def selected_stint(laps: pd.DataFrame) -> tuple[pd.DataFrame, str, int]:
+def selected_stint(laps: pd.DataFrame, forecasts: pd.DataFrame) -> tuple[pd.DataFrame, str, int]:
     races = laps[["race_id", "year", "event", "circuit"]].drop_duplicates().sort_values("race_id")
-    default_race = (
-        races.loc[races["circuit"].eq("Suzuka"), "race_id"].iloc[-1]
-        if races["circuit"].eq("Suzuka").any() else races["race_id"].iloc[-1]
-    )
+    supported = races.loc[races["race_id"].isin(forecasts["race_id"])]
+    default_race = races["race_id"].iloc[-1]
+    for circuit in ("Suzuka", "Austin"):
+        preferred = supported.loc[supported["circuit"].eq(circuit), "race_id"]
+        if not preferred.empty:
+            default_race = preferred.iloc[-1]
+            break
+    else:
+        if not supported.empty:
+            default_race = supported["race_id"].iloc[-1]
     race_labels = races.set_index("race_id").apply(
         lambda row: f"{row['year']} · {row['event']}", axis=1,
     ).to_dict()
@@ -107,8 +113,13 @@ def selected_stint(laps: pd.DataFrame) -> tuple[pd.DataFrame, str, int]:
         )
         stint = entrant.loc[entrant["stint"].eq(stint_id)].sort_values("lap_number")
         origins = stint["lap_number"].astype(int).tolist()
+        available = forecasts.loc[forecasts["race_id"].eq(race_id)
+                                  & forecasts["driver"].eq(driver)
+                                  & forecasts["stint"].eq(stint_id), "origin_lap"].unique()
+        preferred = origins[(len(origins) - 1) // 3]
+        anchor = int(min(available, key=lambda lap: abs(lap - preferred))) if len(available) else preferred
         origin = origin_col.selectbox(
-            "Forecast from lap", origins, index=(len(origins) - 1) // 3,
+            "Forecast from lap", origins, index=origins.index(anchor),
             format_func=lambda lap: f"Race lap {lap}", key=f"origin-{race_id}-{driver}-{stint_id}",
             disabled=not stint["evaluation"].eq("Held-out").all(),
         )
@@ -150,7 +161,7 @@ def forecast_panel(stint: pd.DataFrame, projected: pd.DataFrame, view_key: str) 
 
 
 def stint_view(laps: pd.DataFrame, forecasts: pd.DataFrame) -> str:
-    stint, race_id, origin = selected_stint(laps)
+    stint, race_id, origin = selected_stint(laps, forecasts)
     first = stint.iloc[0]
     driver, stint_id = first[["driver", "stint"]]
     projected = forecasts.loc[

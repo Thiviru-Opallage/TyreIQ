@@ -9,6 +9,9 @@ font = "sans serif"
 [browser]
 gatherUsageStats = false
 
+[client]
+toolbarMode = "minimal"
+
 [server]
 headless = true
 maxUploadSize = 20
