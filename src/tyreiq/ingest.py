@@ -59,8 +59,10 @@ def attach_start_weather(laps: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFr
     valid = laps.dropna(subset=["LapStartTime"])
     if available.empty or valid.empty:
         return laps.assign(**{field: None for field in fields})
+    valid = valid[["LapStartTime"]].astype({"LapStartTime": "timedelta64[ns]"})
+    available = available.astype({"Time": "timedelta64[ns]"})
     joined = pd.merge_asof(
-        valid[["LapStartTime"]].sort_values("LapStartTime").assign(row=lambda df: df.index),
+        valid.sort_values("LapStartTime").assign(row=lambda df: df.index),
         available.sort_values("Time"),
         left_on="LapStartTime",
         right_on="Time",

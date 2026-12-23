@@ -6,7 +6,8 @@ from tyreiq.ingest import attach_start_weather
 
 
 def test_weather_at_lap_start_ignores_future_and_stale_samples():
-    laps = pd.DataFrame({"LapStartTime": pd.to_timedelta([30, 70, 320, None], unit="s")})
+    starts = pd.to_timedelta([30, 70, 320, None], unit="s").as_unit("us")
+    laps = pd.DataFrame({"LapStartTime": starts})
     weather = pd.DataFrame({
         "Time": pd.to_timedelta([60, 120], unit="s"),
         "TrackTemp": [42.0, 43.0], "AirTemp": [21.0, 22.0], "Rainfall": [False, True],
