@@ -78,6 +78,8 @@ html { scrollbar-gutter: stable; }
 }
 @media (max-width: 640px) {
   [data-testid="stMainBlockContainer"] { padding: 6rem 1rem 3rem; }
+  [data-testid="stTabs"] [role="tablist"] { gap: 1rem; }
+  [data-testid="stTabs"] [role="tab"] { min-height: 40px; }
   .hero { padding: 25px 20px; min-height: 214px; }
   .hero::before { background: linear-gradient(90deg, #0b100ffa, #0b100f9e 75%); }
   .hero p { max-width: 31ch; }
