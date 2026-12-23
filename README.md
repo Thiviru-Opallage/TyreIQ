@@ -6,7 +6,7 @@ TyreIQ is a Formula 1 race pace research application. It combines historical Fas
 
 ## Run locally
 
-From the repository root with Python 3.11–3.14. The first ingestion needs internet access and caches each finished race, so an interrupted download can resume.
+From the repository root with Python 3.11–3.13. The first ingestion needs internet access and caches each finished race, so an interrupted download can resume.
 
 ```bash
 python -m venv .venv

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "tyreiq"
 version = "1.0.0"
 description = "Formula 1 stint pace modelling and race analysis"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "fastf1==3.10.0",
     "pandas==2.3.3",
