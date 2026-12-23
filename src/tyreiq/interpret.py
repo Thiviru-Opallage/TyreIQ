@@ -7,6 +7,7 @@ import pandas as pd
 import statsmodels.formula.api as smf
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import Pipeline
+from xgboost import DMatrix, XGBRegressor
 
 from tyreiq.features import CATEGORICAL, FEATURES, NUMERIC
 
@@ -56,12 +57,16 @@ def explain(model: Pipeline, development: pd.DataFrame, test: pd.DataFrame) -> p
     regressor = model.named_steps["regression"]
     sample = test.sample(n=min(240, len(test)), random_state=42)
     encoded = prep.transform(sample[list(FEATURES)])
-    if isinstance(regressor, LinearRegression):
+    if isinstance(regressor, XGBRegressor):
+        # The final contribution is the bias term, not a feature.
+        values = regressor.get_booster().predict(DMatrix(encoded), pred_contribs=True)[:, :-1]
+    elif isinstance(regressor, LinearRegression):
         background = development.sample(n=min(100, len(development)), random_state=42)
         explainer = shap.LinearExplainer(regressor, prep.transform(background[list(FEATURES)]))
+        values = np.asarray(explainer.shap_values(encoded))
     else:
         explainer = shap.TreeExplainer(regressor)
-    values = np.asarray(explainer.shap_values(encoded))
+        values = np.asarray(explainer.shap_values(encoded))
     encoder = prep.named_transformers_["cat"]
     owners = [*NUMERIC]
     for name, categories in zip(CATEGORICAL, encoder.categories_, strict=True):
@@ -71,5 +76,7 @@ def explain(model: Pipeline, development: pd.DataFrame, test: pd.DataFrame) -> p
         name: values[:, np.array(owners) == name].sum(axis=1)
         for name in FEATURES
     }
-    identity = sample[["race_id", "driver", "lap_number"]].reset_index(drop=True)
+    identity = sample[["race_id", "driver", "lap_number"]].rename(
+        columns={"driver": "driver_code"},
+    ).reset_index(drop=True)
     return pd.concat([identity, pd.DataFrame(grouped)], axis=1)

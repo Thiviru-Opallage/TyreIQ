@@ -22,6 +22,7 @@ from tyreiq.forecast import (
     add_intervals,
     calibrate,
     coverage_report,
+    horizon_bucket,
     match_actual,
     project,
     sustained_residuals,
@@ -62,8 +63,8 @@ def track(uri: str, report: dict, directory: Path) -> str:
             mlflow.log_metrics({
                 f"{prefix}.{key}": value for key, value in row.items() if key != "model"
             })
-        for row, suffix in zip(report["coverage"], (r["bucket"].replace("–", "_")
-                                                     for r in report["coverage"]), strict=True):
+        for row in report["coverage"]:
+            suffix = row["bucket"].replace("–", "_")
             mlflow.log_metric(f"interval_coverage_{suffix}", row["coverage"])
         mlflow.log_artifacts(str(directory))
         return run.info.run_id
@@ -111,7 +112,14 @@ def run_training(data: Path, output: Path, tracking_uri: str | None) -> Path:
     calibration_forecast = project(model, calibration, development)
     widths = calibrate(match_actual(calibration_forecast, calibration))
     forecast = add_intervals(project(model, test, development), widths)
-    measured_coverage = coverage_report(match_actual(forecast, test))
+    matched = match_actual(forecast, test)
+    measured_coverage = coverage_report(matched)
+    forecast_metrics = [
+        {"bucket": str(bucket), "pairs": len(group),
+         **scores(group, group["prediction"].to_numpy())}
+        for bucket, group in matched.groupby(horizon_bucket(matched["horizon"]), observed=True)
+        if len(group) >= 2
+    ]
     validated = pd.concat([
         development.assign(prediction=oof_predictions[selected], evaluation="Grouped CV"),
         calibration.assign(prediction=model.predict(calibration[predictors]),
@@ -134,6 +142,7 @@ def run_training(data: Path, output: Path, tracking_uri: str | None) -> Path:
         "interval_target": COVERAGE,
         "interval_half_width_seconds": widths,
         "coverage": measured_coverage,
+        "forecast_metrics": forecast_metrics,
         "stats_formula": FORMULA,
         "stats_note": stats_note,
         "coefficients": coefficients,

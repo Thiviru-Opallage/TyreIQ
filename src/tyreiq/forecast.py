@@ -51,7 +51,7 @@ def project(
         return pd.DataFrame(columns=columns)
     # Temperature, traffic, team and compound stay at the origin state.
     rows["age_delta"] = model.predict(rows[list(FEATURES)])
-    base = anchors.loc[anchors["lap_number"].isin(rows["origin_lap"])].copy()
+    base = anchors.copy()
     base["origin_lap"] = base["lap_number"].astype(int)
     base["base_prediction"] = model.predict(base[list(FEATURES)])
     rows = rows.merge(base[[*STINT_KEYS, "origin_lap", "base_prediction"]],

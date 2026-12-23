@@ -43,10 +43,10 @@ def main() -> None:
         laps, quality = prepare_laps(pd.concat(map(pd.read_parquet, paths), ignore_index=True))
         if laps.empty:
             parser.error("No representative green-flag laps survived cleaning.")
-        write_parquet(quality, args.data / "quality.parquet")
         # A targeted ingest should never overwrite the multi-race training dataset.
-        name = "laps.parquet" if not args.race else f"laps-{'_'.join(sorted(args.race))}.parquet"
-        write_parquet(laps, args.data / name)
+        suffix = f"-{'_'.join(sorted(set(args.race)))}" if args.race else ""
+        write_parquet(quality, args.data / f"quality{suffix}.parquet")
+        write_parquet(laps, args.data / f"laps{suffix}.parquet")
         print(f"Retained {len(laps):,} representative laps from {laps['race_id'].nunique()} races.")
         return
 
