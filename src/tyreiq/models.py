@@ -34,8 +34,12 @@ def partition_races(laps: pd.DataFrame) -> RaceSplit:
     years = laps.groupby("year")["race_id"].nunique()
     latest = str(years.index.max())
     newest = tuple(race for race in races if race.startswith(latest))
-    # Prefer an untouched season, with a chronological fallback for small catalogues.
-    test = newest if 2 <= len(newest) <= len(races) - 5 else tuple(races[-2:])
+    # Keep earlier races from a two-season cohort available for interval calibration.
+    if len(years) >= 3 and 2 <= len(newest) <= len(races) - 5:
+        test = newest
+    else:
+        test_size = min(max(2, len(newest) // 2), len(races) - 5)
+        test = tuple(races[-test_size:])
     earlier = [race for race in races if race not in test]
     return RaceSplit(tuple(earlier[:-2]), tuple(earlier[-2:]), test)
 

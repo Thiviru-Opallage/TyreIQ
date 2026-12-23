@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
+import sys
 from pathlib import Path
 
 from tyreiq.features import prepare_laps
@@ -39,7 +41,14 @@ def main() -> None:
             if unknown:
                 parser.error(f"Unknown race IDs: {', '.join(sorted(unknown))}")
             races = [race for race in races if race.id in args.race]
-        paths = ingest_races(races, args.data, args.refresh)
+        # Keep batch ingestion noninteractive. FastF1's own CLI handles sign-in separately.
+        original_stdin = sys.stdin
+        try:
+            with open(os.devnull, encoding="utf-8") as noninteractive:
+                sys.stdin = noninteractive
+                paths = ingest_races(races, args.data, args.refresh)
+        finally:
+            sys.stdin = original_stdin
         laps, quality = prepare_laps(pd.concat(map(pd.read_parquet, paths), ignore_index=True))
         if laps.empty:
             parser.error("No representative green-flag laps survived cleaning.")

@@ -1,19 +1,18 @@
 {
   "races": [
-    {"year": 2022, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
-    {"year": 2022, "round": 5, "circuit": "Miami", "length_km": 5.412},
-    {"year": 2022, "round": 17, "circuit": "Singapore", "length_km": 5.063},
-    {"year": 2023, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
-    {"year": 2023, "round": 5, "circuit": "Miami", "length_km": 5.412},
-    {"year": 2023, "round": 15, "circuit": "Singapore", "length_km": 4.940},
-    {"year": 2023, "round": 16, "circuit": "Suzuka", "length_km": 5.807},
-    {"year": 2024, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
-    {"year": 2024, "round": 4, "circuit": "Suzuka", "length_km": 5.807},
-    {"year": 2024, "round": 6, "circuit": "Miami", "length_km": 5.412},
-    {"year": 2024, "round": 18, "circuit": "Singapore", "length_km": 4.940},
-    {"year": 2025, "round": 1, "circuit": "Melbourne", "length_km": 5.278},
-    {"year": 2025, "round": 3, "circuit": "Suzuka", "length_km": 5.807},
-    {"year": 2025, "round": 6, "circuit": "Miami", "length_km": 5.412},
-    {"year": 2025, "round": 18, "circuit": "Singapore", "length_km": 4.940}
+    {"year": 2021, "round": 1, "circuit": "Sakhir", "length_km": 5.412},
+    {"year": 2021, "round": 9, "circuit": "Spielberg", "length_km": 4.318},
+    {"year": 2021, "round": 10, "circuit": "Silverstone", "length_km": 5.891},
+    {"year": 2021, "round": 13, "circuit": "Zandvoort", "length_km": 4.259},
+    {"year": 2021, "round": 14, "circuit": "Monza", "length_km": 5.793},
+    {"year": 2021, "round": 17, "circuit": "Austin", "length_km": 5.513},
+    {"year": 2021, "round": 18, "circuit": "Mexico City", "length_km": 4.304},
+    {"year": 2022, "round": 1, "circuit": "Sakhir", "length_km": 5.412},
+    {"year": 2022, "round": 10, "circuit": "Silverstone", "length_km": 5.891},
+    {"year": 2022, "round": 11, "circuit": "Spielberg", "length_km": 4.318},
+    {"year": 2022, "round": 15, "circuit": "Zandvoort", "length_km": 4.259},
+    {"year": 2022, "round": 16, "circuit": "Monza", "length_km": 5.793},
+    {"year": 2022, "round": 19, "circuit": "Austin", "length_km": 5.513},
+    {"year": 2022, "round": 20, "circuit": "Mexico City", "length_km": 4.304}
   ]
 }

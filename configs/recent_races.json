@@ -1,0 +1,19 @@
+{
+  "races": [
+    {"year": 2022, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
+    {"year": 2022, "round": 5, "circuit": "Miami", "length_km": 5.412},
+    {"year": 2022, "round": 17, "circuit": "Singapore", "length_km": 5.063},
+    {"year": 2023, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
+    {"year": 2023, "round": 5, "circuit": "Miami", "length_km": 5.412},
+    {"year": 2023, "round": 15, "circuit": "Singapore", "length_km": 4.940},
+    {"year": 2023, "round": 16, "circuit": "Suzuka", "length_km": 5.807},
+    {"year": 2024, "round": 3, "circuit": "Melbourne", "length_km": 5.278},
+    {"year": 2024, "round": 4, "circuit": "Suzuka", "length_km": 5.807},
+    {"year": 2024, "round": 6, "circuit": "Miami", "length_km": 5.412},
+    {"year": 2024, "round": 18, "circuit": "Singapore", "length_km": 4.940},
+    {"year": 2025, "round": 1, "circuit": "Melbourne", "length_km": 5.278},
+    {"year": 2025, "round": 3, "circuit": "Suzuka", "length_km": 5.807},
+    {"year": 2025, "round": 6, "circuit": "Miami", "length_km": 5.412},
+    {"year": 2025, "round": 18, "circuit": "Singapore", "length_km": 4.940}
+  ]
+}

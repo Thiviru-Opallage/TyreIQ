@@ -6,6 +6,7 @@
 *.db
 __pycache__/
 .pytest_cache/
+pytest-cache-files-*/
 .ruff_cache/
 .ipynb_checkpoints/
 *.egg-info/

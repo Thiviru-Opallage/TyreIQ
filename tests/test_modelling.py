@@ -38,6 +38,14 @@ def test_partition_uses_whole_disjoint_races_and_reserves_final_season():
         partition_races(laps.head(6))
 
 
+def test_two_season_partition_keeps_recent_races_for_calibration():
+    race_ids = [f"{year}-{number:02d}" for year in (2021, 2022) for number in range(1, 8)]
+    laps = pd.DataFrame({"race_id": race_ids, "year": [int(r[:4]) for r in race_ids]})
+    split = partition_races(laps)
+    assert split.calibration == ("2022-03", "2022-04")
+    assert split.test == ("2022-05", "2022-06", "2022-07")
+
+
 @pytest.mark.parametrize("name", list(candidates()))
 def test_every_regressor_predicts_with_unseen_categories_and_has_shap_values(name):
     data = lap_features()

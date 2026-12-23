@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 
 import fastf1
 import pandas as pd
+from fastf1.exceptions import DataNotLoadedError
 
 LOG = logging.getLogger(__name__)
 
@@ -72,11 +73,22 @@ def attach_start_weather(laps: pd.DataFrame, weather: pd.DataFrame) -> pd.DataFr
 def fetch_race(race: Race) -> pd.DataFrame:
     session = fastf1.get_session(race.year, race.round, "R")
     session.load(laps=True, telemetry=False, weather=True, messages=True)
-    laps = pd.DataFrame(session.laps).reindex(columns=LAP_FIELDS).reset_index(drop=True)
+    try:
+        laps = pd.DataFrame(session.laps).reindex(columns=LAP_FIELDS).reset_index(drop=True)
+    except DataNotLoadedError as error:
+        raise ValueError("Race timing is unavailable. Newer races can require FastF1 sign-in.") from error
     if laps.empty or laps["LapTime"].isna().all():
         raise ValueError(f"{race.id} has no available lap timing.")
-    laps = attach_start_weather(laps, pd.DataFrame(session.weather_data))
-    race_laps = session.total_laps
+    try:
+        weather = pd.DataFrame(session.weather_data)
+    except DataNotLoadedError:
+        LOG.warning("Weather is unavailable for %s", race.id)
+        weather = pd.DataFrame()
+    laps = attach_start_weather(laps, weather)
+    try:
+        race_laps = session.total_laps
+    except DataNotLoadedError:
+        race_laps = None
     if not pd.notna(race_laps) or race_laps < laps["LapNumber"].max():
         race_laps = laps["LapNumber"].max()
     return laps.assign(
@@ -93,7 +105,7 @@ def fetch_race(race: Race) -> pd.DataFrame:
 def ingest_races(races: list[Race], root: Path, refresh: bool = False) -> list[Path]:
     cache = root / "cache"
     cache.mkdir(parents=True, exist_ok=True)
-    fastf1.Cache.enable_cache(str(cache))
+    fastf1.Cache.configure(cache_dir=str(cache))
     paths, failures = [], []
     for race in races:
         path = root / "raw" / f"{race.id}.parquet"
