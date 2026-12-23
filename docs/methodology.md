@@ -4,7 +4,7 @@
 
 The target is an absolute, timed race lap in seconds under representative green-flag, dry-compound conditions. Model estimates made at lap start use information available at that point within the historical record. The fixed-origin forecast is conditional on continuing on the same set. It assumes representative green-flag running for the projected laps.
 
-The default sample revisits four circuits across four seasons. Repeated tracks help test out-of-season generalisation. This catalogue provides limited evidence about entirely new circuits. Circuit lengths come from event layouts and are used as an approximate distance scale. The model does not include corner load, local grip, tyre construction or deflection.
+The default sample revisits seven circuits across the 2021 and 2022 seasons. The optional authenticated catalogue revisits four circuits from 2022 through 2025. Repeated tracks provide limited evidence about entirely new circuits. Circuit lengths come from event layouts and are used as an approximate distance scale. The model does not include corner load, local grip, tyre construction or deflection.
 
 ## Data and quality
 
@@ -30,7 +30,7 @@ The crossing gap uses timing-line crossings before the current lap start. It can
 
 ## Evaluation
 
-Races are sorted by season and round. The latest season becomes the test block when it has at least two races and leaves five earlier races. Smaller custom catalogues fall back to the latest two races. The last two pre-test races calibrate intervals. The remaining development races enter up to five GroupKFold splits. Encoding, scaling and median imputation fit independently inside each fold. Calibration races and test races never fit the selected model.
+Races are sorted by season and round. For catalogues spanning at least three seasons, the latest season becomes the test block when it has at least two races and leaves five earlier races. Otherwise, the latest half-season is reserved for testing, with a minimum of two test races and at least five pre-test races. The last two pre-test races calibrate intervals. The remaining development races enter up to five GroupKFold splits. Encoding, scaling and median imputation fit independently inside each fold. Calibration races and test races never fit the selected model.
 
 The selected model minimises the mean of individual development-race MAEs. Also report pooled MAE and RMSE in seconds, and pooled R². Absolute lap-time R² is influenced strongly by differences among circuits. Holdout model scores compare lap-start predictions. A separate fixed-origin evaluation reports errors by horizon using subsequent representative laps within the same stint. The dashboard labels grouped CV, calibration and held-out lap-start estimates distinctly.
 

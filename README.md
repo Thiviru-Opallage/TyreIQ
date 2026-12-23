@@ -20,12 +20,12 @@ tyreiq train
 python -m streamlit run app.py
 ```
 
-The dashboard opens at [localhost:8501](http://localhost:8501). The default catalogue covers 15 races in 2022–2025 at Melbourne, Miami, Singapore and Suzuka. It includes the 2023 Japanese Grand Prix. Select a race, driver and stint to review observed pace. In held-out races, choose a historical lap to project the stint forward and see how the competitive-lap estimate responds to the pace-loss limit.
+The dashboard opens at [localhost:8501](http://localhost:8501). The default catalogue covers 14 races across seven circuits in 2021–2022 that are available through FastF1’s public mirror. Select a race, driver and stint to review observed pace. In held-out races, choose a historical lap to project the stint forward and see how the competitive-lap estimate responds to the pace-loss limit.
 
 ```bash
 # Fetch or refresh one race without replacing the full dataset
-tyreiq ingest --race 2023-16
-tyreiq ingest --refresh --race 2023-16
+tyreiq ingest --race 2022-19
+tyreiq ingest --refresh --race 2022-19
 # View local experiments
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 # Explore notebooks, lint and test
@@ -35,6 +35,18 @@ python -m pytest
 ```
 
 Use `tyreiq ingest --catalogue path/to/races.json` for a different set of events. Training requires seven eligible races and enough same-stint forecast matches for interval calibration. `tyreiq train --no-tracking` runs without MLflow. A remote tracking server can be set through `--tracking-uri`. `TYREIQ_ARTIFACTS` points the dashboard at an alternate artifact store.
+
+### Newer seasons and Suzuka 2023
+
+The optional `configs/recent_races.json` catalogue includes the 2023 Japanese Grand Prix and races through 2025. For uncached newer timing, sign in to an eligible F1 TV account using FastF1’s local authentication tooling. TyreIQ inherits the library’s authenticated session. [FastF1 release and authentication details](https://github.com/theOehrly/Fast-F1/releases/tag/v3.9.0)
+
+```bash
+python -m fastf1 auth f1tv --authenticate
+tyreiq ingest --catalogue configs/recent_races.json --data data/recent
+tyreiq train --data data/recent --output artifacts/recent
+```
+
+Set `TYREIQ_ARTIFACTS=artifacts/recent` before starting Streamlit to explore that run. The first notebook uses `TYREIQ_DATA` to find an alternate data directory.
 
 ## Research workflow
 
@@ -47,7 +59,7 @@ TyreIQ estimates **pace degradation associated with tyre age**. FastF1 does not 
 
 ## Reproducibility
 
-See [the research methodology](docs/methodology.md) for the data dictionary, partition rules, interval design, and limitations. The [EDA notebook](notebooks/01_race_pace_eda.ipynb) includes a team and compound view for Suzuka 2023. The [model review notebook](notebooks/02_model_review.ipynb) reviews held-out residuals, empirical coverage and SHAP.
+See [the research methodology](docs/methodology.md) for the data dictionary, partition rules, interval design, and limitations. The [EDA notebook](notebooks/01_race_pace_eda.ipynb) includes a team and compound view that uses Suzuka 2023 when available. The [model review notebook](notebooks/02_model_review.ipynb) reviews held-out residuals, empirical coverage and SHAP.
 
 Training publishes each run to `artifacts/runs/<run-id>/`. The dashboard reads `artifacts/latest.json`, which updates once the run finishes. A run includes a model, evaluation JSON, prediction and forecast tables, SHAP values and the cleaning ledger. Training records the input Parquet digest and library versions. Race timing, caches and generated run artifacts stay local. Only load serialized model files from a trusted run.
 
