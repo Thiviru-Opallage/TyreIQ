@@ -136,10 +136,11 @@ def forecast_panel(
         else:
             st.caption("This origin is too close to the race finish or the supported tyre-age limit.")
         return
-    threshold = st.slider(
-        "Pace-loss limit (s)", 0.2, 2.0, 0.8, step=0.1, key=f"threshold-{view_key}",
-        help="The first future lap at or above this estimated age-related pace loss ends the count.",
-    )
+    with st.container(key="pace_threshold"):
+        threshold = st.slider(
+            "Pace-loss limit (s)", 0.2, 2.0, 0.8, step=0.1, key=f"threshold-{view_key}",
+            help="The first future lap at or above this estimated age-related pace loss ends the count.",
+        )
     exceeded = projected.loc[projected["age_delta"].ge(threshold), "horizon"]
     horizon = int(projected["horizon"].max())
     remaining = int(exceeded.iloc[0]) - 1 if not exceeded.empty else horizon
@@ -159,7 +160,7 @@ def forecast_panel(
         if coverage:
             rates = [row["coverage"] for row in coverage]
             st.caption(f"Held-out coverage: {min(rates):.0%}–{max(rates):.0%} across horizons.")
-    st.plotly_chart(age_curve(projected, threshold), theme=None, config=PLOT_CONFIG,
+    st.plotly_chart(age_curve(projected, threshold), height=150, theme=None, config=PLOT_CONFIG,
                     key="projected-age-change",
                     alt="Estimated change at each future tyre age and the selected pace-loss limit.")
     st.caption("Assumes the same compound, weather and traffic throughout the projection.")
@@ -182,14 +183,14 @@ def stint_view(laps: pd.DataFrame, forecasts: pd.DataFrame, coverage: list[dict]
          "Median at lap start"),
         ("Representative laps", str(len(stint)), f"{first['evaluation']} predictions"),
     ])
-    switches = st.columns([3, 1])
-    show_interval = switches[1].toggle("Show forecast interval", value=True,
-                                      disabled=projected.empty)
     left, right = st.columns([3, 1.1], gap="medium")
     with left, st.container(border=True, key="pace_panel"):
-        st.subheader("Lap pace")
+        title, control = st.columns([2, 1], vertical_alignment="center")
+        title.subheader("Lap pace")
+        show_interval = control.toggle("Show forecast interval", value=True,
+                                       disabled=projected.empty)
         st.caption(f"{driver} · Stint {int(stint_id)} · {first['compound'].title()} compound")
-        st.plotly_chart(lap_pace(stint, projected, origin, show_interval),
+        st.plotly_chart(lap_pace(stint, projected, origin, show_interval), height=342,
                         theme=None, config=PLOT_CONFIG, key="stint-pace",
                         alt="Observed lap time and model estimates across the selected stint.")
     with right, st.container(border=True, key="forecast_panel"):
@@ -227,7 +228,7 @@ def compound_view(laps: pd.DataFrame, race_id: str) -> None:
     if summary.empty:
         st.info("Choose a compound or circuit sample with at least three stints.")
     else:
-        st.plotly_chart(compounds(summary), theme=None, config=PLOT_CONFIG, key="compounds",
+        st.plotly_chart(compounds(summary), height=378, theme=None, config=PLOT_CONFIG, key="compounds",
                         alt="Median observed pace change by tyre age and compound.")
         with st.expander("Comparison data"):
             st.dataframe(summary, hide_index=True)
@@ -263,7 +264,7 @@ def validation_view(report: dict, attributions: pd.DataFrame) -> None:
         st.dataframe(coverage, hide_index=True)
     st.subheader("What drives the predictions?")
     ranking = attributions[list(FEATURES)].abs().mean().nlargest(9).sort_values()
-    st.plotly_chart(shap_bars(ranking), theme=None, config=PLOT_CONFIG, key="shap",
+    st.plotly_chart(shap_bars(ranking), height=350, theme=None, config=PLOT_CONFIG, key="shap",
                     alt="Mean absolute SHAP contribution for the nine most influential inputs.")
     st.caption("SHAP attributes the model output on a sample of held-out laps. "
                "Feature importance can reflect correlated inputs.")
